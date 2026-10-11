@@ -17,7 +17,7 @@ MODEL_NAME = "distilbert-base-uncased"
 OUTPUT_DIR = "./results"
 SAVED_MODEL_DIR = "../models/phishing_distilbert"
 MAX_LENGTH = 256
-TEST_MODE = True
+TEST_MODE = False
 TEST_SAMPLES = 1000
 
 # ---------- PART 2: Load dataset ----------
