@@ -116,11 +116,22 @@ for i, email in enumerate(test_emails, 1):
     verdict = classify(risk_score)
     expected = email["expected"]
 
-    actual_category = "DANGEROUS" if risk_score > 66 else ("SAFE" if risk_score <= 33 else "SUSPICIOUS")
-    match = "OK" if actual_category == expected else "FAIL"
-    if match == "OK":
-        correct += 1
+    # Determine actual category
+    if risk_score > 66:
+        actual_category = "DANGEROUS"
+    elif risk_score <= 33:
+        actual_category = "SAFE"
+    else:
+        actual_category = "SUSPICIOUS"
 
+    # Determine match
+    if actual_category == expected:
+        match = "OK"
+        correct = correct + 1
+    else:
+        match = "FAIL"
+
+    # Print the result
     print(f"\n[{i}] {email['name']}")
     print(f"    Text: {email['text'][:80]}")
     print(f"    Risk score: {risk_score}/100")
