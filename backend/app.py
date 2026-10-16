@@ -7,6 +7,7 @@
 from flask import Flask, request, jsonify
 import torch
 import math
+import time
 from transformers import DistilBertTokenizer, DistilBertForSequenceClassification
 
 
@@ -14,6 +15,7 @@ from transformers import DistilBertTokenizer, DistilBertForSequenceClassificatio
 MODEL_DIR = "../models/phishing_distilbert"
 MAX_LENGTH = 256
 PORT = 5000
+MAX_INPUT_CHARS = 5000
 
 
 # ---------- LOAD MODEL AT STARTUP ----------
@@ -24,12 +26,29 @@ model.eval()
 print("Model loaded")
 
 
+# ---------- WARM-UP MODEL ----------
+print("Warming up model...")
+warmup_inputs = tokenizer(
+    "warmup",
+    return_tensors="pt",
+    truncation=True,
+    padding=True,
+    max_length=MAX_LENGTH,
+)
+warmup_output = model(**warmup_inputs)
+print("Model ready")
+
+
 # ---------- CREATE FLASK APP ----------
 app = Flask(__name__)
 
 
 # ---------- PREDICTION FUNCTION ----------
 def predict_risk(email_text):
+    # Cap the input length (safety)
+    if len(email_text) > MAX_INPUT_CHARS:
+        email_text = email_text[:MAX_INPUT_CHARS]
+
     # Tokenize
     inputs = tokenizer(
         email_text,
@@ -59,43 +78,87 @@ def predict_risk(email_text):
     return risk_score
 
 
-# ---------- EXPLANATION FUNCTION ----------
+# ---------- EXPLANATION FUNCTION (for-loop version) ----------
 def generate_explanation(email_text, risk_score):
     explanations = []
     text_lower = email_text.lower()
 
+    # Rule 1 — Score-based
     if risk_score > 66:
         explanations.append("High phishing probability detected.")
     elif risk_score > 33:
         explanations.append("Some suspicious patterns detected.")
 
-    if "click" in text_lower:
-        explanations.append("Contains the word 'click'.")
-    if "link" in text_lower:
-        explanations.append("Contains the word 'link'.")
-    if "verify" in text_lower:
-        explanations.append("Asks to verify something.")
-    if "confirm" in text_lower:
-        explanations.append("Asks to confirm something.")
-    if "urgent" in text_lower:
-        explanations.append("Uses urgent language.")
-    if "immediately" in text_lower:
-        explanations.append("Uses urgent language (immediately).")
-    if "password" in text_lower:
-        explanations.append("Mentions password.")
-    if "bank" in text_lower:
-        explanations.append("Mentions bank.")
-    if "account" in text_lower:
-        explanations.append("Mentions account.")
-    if "won" in text_lower:
-        explanations.append("Mentions winning something.")
-    if "prize" in text_lower:
-        explanations.append("Mentions a prize.")
-    if "free" in text_lower:
-        explanations.append("Mentions something free.")
+    # Rule 2 — Call-to-action words
+    action_words = ["click", "link", "here", "open", "download", "attach"]
+    for word in action_words:
+        if word in text_lower:
+            explanations.append("Contains the word '" + word + "'.")
+            break
+
+    # Rule 3 — Verification words
+    verify_words = ["verify", "confirm", "validate", "authenticate", "update"]
+    for word in verify_words:
+        if word in text_lower:
+            explanations.append("Asks to " + word + " something.")
+            break
+
+    # Rule 4 — Urgency words
+    urgency_words = ["urgent", "immediately", "asap", "now", "expires", "expire", "deadline", "limited", "hurry"]
+    for word in urgency_words:
+        if word in text_lower:
+            explanations.append("Uses urgent or time-pressured language.")
+            break
+
+    # Rule 5 — Sensitive information
+    sensitive_words = ["password", "bank", "account", "login", "credit", "ssn", "pin", "wallet"]
+    for word in sensitive_words:
+        if word in text_lower:
+            explanations.append("Requests or mentions sensitive information.")
+            break
+
+    # Rule 6 — Threats
+    threat_words = ["suspend", "suspended", "locked", "unauthorized", "alert", "warning", "restricted"]
+    for word in threat_words:
+        if word in text_lower:
+            explanations.append("Uses threatening or alarming language.")
+            break
+
+    # Rule 7 — Money/prizes
+    money_words = ["won", "winner", "prize", "million", "free", "cash", "reward", "claim", "refund", "gift", "selected", "lucky", "bonus"]
+    for word in money_words:
+        if word in text_lower:
+            explanations.append("Mentions money, prizes, or unexpected rewards.")
+            break
+
+    # Rule 8 — Financial terms
+    finance_words = ["payment", "invoice", "wire", "transfer", "tax", "irs", "transaction", "billing"]
+    for word in finance_words:
+        if word in text_lower:
+            explanations.append("Uses financial or billing terminology.")
+            break
+
+    # Rule 9 — Crypto
+    crypto_words = ["bitcoin", "crypto", "ethereum", "blockchain"]
+    for word in crypto_words:
+        if word in text_lower:
+            explanations.append("Mentions cryptocurrency.")
+            break
+
+    # Rule 10 — Excessive exclamation marks
     if email_text.count("!") > 3:
         explanations.append("Contains excessive exclamation marks.")
 
+    # Rule 11 — ALL CAPS words
+    words = email_text.split()
+    caps_count = 0
+    for word in words:
+        if word.isupper() and len(word) > 2:
+            caps_count = caps_count + 1
+    if caps_count > 2:
+        explanations.append("Contains many capitalized words.")
+
+    # Fallback
     if len(explanations) == 0:
         explanations.append("No obvious suspicious elements found.")
 
@@ -105,6 +168,8 @@ def generate_explanation(email_text, risk_score):
 # ---------- API ENDPOINT ----------
 @app.route('/api/v1/analyze', methods=['POST'])
 def analyze():
+    start_time = time.time()
+
     data = request.get_json()
 
     if data is None:
@@ -131,12 +196,16 @@ def analyze():
     except Exception:
         explanation = "Explanation unavailable."
 
+    end_time = time.time()
+    response_time_ms = int((end_time - start_time) * 1000)
+
     return jsonify({
         "risk_score": risk_score,
         "explanation": explanation,
         "sender": sender,
         "subject": subject,
         "status": "success",
+        "response_time_ms": response_time_ms,
     }), 200
 
 
@@ -152,6 +221,6 @@ def health():
 
 # ---------- START SERVER ----------
 if __name__ == '__main__':
-    print(f"Starting server on http://localhost:{PORT}")
+    print(f"Starting server on https://localhost:{PORT}")
     print("Press Ctrl+C to stop")
     app.run(host='0.0.0.0', port=PORT, debug=True)

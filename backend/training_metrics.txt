@@ -1,0 +1,38 @@
+DAY 5 — FULL TRAINING METRICS
+==============================
+
+Date: October 11, 2026
+
+Configuration:
+- Model: distilbert-base-uncased
+- Training samples: 31,323
+- Validation samples: 7,831
+- Epochs: 3
+- Batch size: 16
+- Learning rate: 2e-5
+- Max sequence length: 256 tokens
+
+Training time:
+- Total: 7 hours 32 minutes (27,160 seconds)
+- Samples per second: 3.46
+- Seconds per batch: 4.62
+
+Final metrics:
+- Training loss: 0.01285
+- Validation loss: 0.01022
+- Accuracy: 99.83%
+
+Epoch-by-epoch:
+- Epoch 1: val_loss=0.008834, val_accuracy=0.9982
+- Epoch 2: val_loss=0.01022,  val_accuracy=0.9981
+- Epoch 3: val_loss=0.01022,  val_accuracy=0.9983
+
+Prediction sanity test:
+- Phishing sample: 99/100 (correctly flagged as dangerous)
+- Legitimate sample: 0/100 (correctly flagged as safe)
+- Verdict: Model is working correctly
+
+Notes:
+- 99.83% accuracy may be partly due to dataset characteristics
+- Real-world performance may be lower
+- Model saved to: models/phishing_distilbert/
