@@ -1,0 +1,47 @@
+API REFERENCE
+=============
+
+Server runs at: http://localhost:5000
+
+ENDPOINTS:
+
+1. POST /api/v1/analyze
+   Request body (JSON):
+     {
+       "sender": "sender@example.com",
+       "subject": "Email subject line",
+       "body": "Email body content"
+     }
+   Response (200 OK):
+     {
+       "risk_score": 0-100,
+       "explanation": "Human-readable summary",
+       "sender": "...",
+       "subject": "...",
+       "status": "success"
+     }
+   Errors:
+     - 400: Missing sender, or missing both subject and body
+     - 400: Invalid JSON
+     - 500: Prediction failed
+
+2. GET /health
+   Response:
+     {
+       "status": "healthy",
+       "service": "phishing-detector-api",
+       "version": "1.0"
+     }
+
+RISK SCORE MEANING:
+  0-33:   SAFE
+  34-66:  SUSPICIOUS
+  67-100: DANGEROUS
+
+HOW TO RUN:
+  cd backend
+  venv\Scripts\activate
+  python app.py
+
+ARCHITECTURE:
+  Client → POST /api/v1/analyze → Flask → DistilBERT → Risk score → JSON response
