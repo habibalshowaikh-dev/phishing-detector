@@ -223,4 +223,4 @@ def health():
 if __name__ == '__main__':
     print(f"Starting server on https://localhost:{PORT}")
     print("Press Ctrl+C to stop")
-    app.run(host='0.0.0.0', port=PORT, debug=True)
+    app.run(host='0.0.0.0', port=PORT, debug=True, ssl_context=('cert.pem', 'key.pem'))
