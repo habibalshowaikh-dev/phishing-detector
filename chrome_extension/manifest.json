@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "AI Phishing Detector",
+  "version": "1.0",
+  "description": "Detects phishing emails in Gmail using a fine-tuned BERT model.",
+  "permissions": [
+    "activeTab"
+  ],
+  "host_permissions": [
+    "https://mail.google.com/*",
+    "https://localhost:5000/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["https://mail.google.com/*"],
+      "js": ["content.js"],
+      "css": ["styles.css"]
+    }
+  ],
+  "action": {
+    "default_icon": "icon.png",
+    "default_title": "AI Phishing Detector"
+  },
+  "icons": {
+    "128": "icon.png"
+  }
+}
