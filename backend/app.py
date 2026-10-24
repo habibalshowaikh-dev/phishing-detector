@@ -5,6 +5,7 @@
 
 # ---------- IMPORTS ----------
 from flask import Flask, request, jsonify
+from flask_cors import CORS
 import torch
 import math
 import time
@@ -41,7 +42,7 @@ print("Model ready")
 
 # ---------- CREATE FLASK APP ----------
 app = Flask(__name__)
-
+CORS(app)
 
 # ---------- PREDICTION FUNCTION ----------
 def predict_risk(email_text):

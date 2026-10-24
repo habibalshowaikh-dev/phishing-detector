@@ -1,57 +1,104 @@
-// ---------- AI PHISHING DETECTOR - DAY 17 ----------
-console.log("AI Phishing Detector: Day 17 script loaded.");
+// ---------- AI PHISHING DETECTOR - DAY 18 (SIMPLE VERSION) ----------
+
+console.log("AI Phishing Detector: Day 18 script loaded.");
 
 function addAnalyzeButton() {
-  // Find the subject line (works for Arabic and English)
-  let subjectLine = document.querySelector('h2[role="heading"]') || document.querySelector('h2.hP');
+  
+  // 1. Find the subject line
+  let subjectLine = document.querySelector('h2[role="heading"]');
+  
+  if (!subjectLine) {
+    subjectLine = document.querySelector('h2.hP');
+  }
 
-  if (subjectLine && !document.querySelector('.analyze-btn')) {
+  // 2. Check if we found the subject line and the button doesn't exist yet
+  if (subjectLine) {
     
-    // Create the button
-    let btn = document.createElement('button');
-    btn.textContent = 'Analyze';
-    btn.className = 'analyze-btn';
+    let existingButton = document.querySelector('.analyze-btn');
     
-    // Style it
-    btn.style.backgroundColor = '#1a73e8';
-    btn.style.color = 'white';
-    btn.style.border = 'none';
-    btn.style.padding = '6px 12px';
-    btn.style.borderRadius = '4px';
-    btn.style.cursor = 'pointer';
-    btn.style.marginLeft = '15px';
-    btn.style.fontWeight = 'bold';
-    btn.style.fontSize = '14px';
-    
-    // Click action: Extract data
-    btn.onclick = function(e) {
-      e.preventDefault();
+    if (!existingButton) {
       
-      // 1. Extract Subject
-      let subject = subjectLine.textContent.trim();
+      // 3. Create the button
+      let btn = document.createElement('button');
+      btn.textContent = 'Analyze';
+      btn.className = 'analyze-btn';
+      
+      // Style it
+      btn.style.backgroundColor = '#1a73e8';
+      btn.style.color = 'white';
+      btn.style.border = 'none';
+      btn.style.padding = '6px 12px';
+      btn.style.borderRadius = '4px';
+      btn.style.cursor = 'pointer';
+      btn.style.marginLeft = '15px';
+      btn.style.fontWeight = 'bold';
+      btn.style.fontSize = '14px';
+      
+      // 4. What happens when you click
+      btn.onclick = async function(e) {
+        e.preventDefault();
+        
+        btn.textContent = 'Analyzing...';
+        btn.disabled = true;
 
-      // 2. Extract Sender (looks for the span with the email address)
-      let senderElement = document.querySelector('.gD') || document.querySelector('span[email]');
-      let sender = senderElement ? senderElement.getAttribute('email') : "Unknown Sender";
+        // Extract data
+        let subject = subjectLine.textContent.trim();
+        
+        let senderElement = document.querySelector('.gD');
+        if (!senderElement) {
+          senderElement = document.querySelector('span[email]');
+        }
+        
+        let sender = "Unknown Sender";
+        if (senderElement) {
+          sender = senderElement.getAttribute('email');
+        }
 
-      // 3. Extract Body (looks for the main email body container)
-      let bodyElement = document.querySelector('.a3s.aiL') || document.querySelector('.a3s');
-      let body = bodyElement ? bodyElement.innerText : "No body found";
+        let bodyElement = document.querySelector('.a3s.aiL');
+        if (!bodyElement) {
+          bodyElement = document.querySelector('.a3s');
+        }
+        
+        let body = "No body found";
+        if (bodyElement) {
+          body = bodyElement.innerText;
+        }
 
-      // Log everything to the console
-      console.log("--- EMAIL DATA EXTRACTED ---");
-      console.log("Sender:", sender);
-      console.log("Subject:", subject);
-      console.log("Body:", body);
-      console.log("----------------------------");
+        // Prepare payload
+        let payload = {
+          sender: sender,
+          subject: subject,
+          body: body
+        };
 
-      // Alert for visual confirmation
-      alert("Data extracted successfully! Check the Console (F12) to see the data.");
-    };
+        // Send to API
+        try {
+          let response = await fetch('https://localhost:5000/api/v1/analyze', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
 
-    // Add button to page
-    subjectLine.parentElement.appendChild(btn);
-    console.log("Analyze button added.");
+          let data = await response.json();
+
+          console.log("--- API RESPONSE ---");
+          console.log("Risk Score:", data.risk_score);
+          console.log("Explanation:", data.explanation);
+          
+          alert("Risk Score: " + data.risk_score + "/100\n\n" + data.explanation);
+
+        } catch (error) {
+          console.error("Error:", error);
+          alert("Failed to connect to the API. Is the server running?");
+        } finally {
+          btn.textContent = 'Analyze';
+          btn.disabled = false;
+        }
+      };
+
+      // 5. Add the button to the screen
+      subjectLine.parentElement.appendChild(btn);
+    }
   }
 }
 
