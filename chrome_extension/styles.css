@@ -1,2 +1,44 @@
- /* AI Phishing Detector - styles */
-/* Styling will be added in Day 19. */
+/* AI Phishing Detector - Day 19 Styles */
+
+.phishing-banner {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 16px 20px;
+  color: white;
+  font-family: Arial, sans-serif;
+  font-size: 15px;
+  font-weight: bold;
+  z-index: 999999;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.banner-safe {
+  background-color: #34a853; /* Green */
+}
+
+.banner-suspicious {
+  background-color: #fbbc04; /* Yellow */
+  color: #333; /* Dark text for yellow background */
+}
+
+.banner-dangerous {
+  background-color: #ea4335; /* Red */
+}
+
+.banner-close-btn {
+  background: none;
+  border: none;
+  color: inherit;
+  font-size: 22px;
+  cursor: pointer;
+  padding: 0 10px;
+}
+
+.banner-text {
+  flex-grow: 1;
+}
