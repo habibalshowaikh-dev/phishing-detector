@@ -1,5 +1,8 @@
-/* AI Phishing Detector - Day 19 Styles */
+/* ---------- AI PHISHING DETECTOR - DAY 21 STYLES ---------- */
 
+/* ========================================================= */
+/* 1. THE MAIN BANNER CONTAINER                              */
+/* ========================================================= */
 .phishing-banner {
   position: fixed;
   top: 0;
@@ -15,30 +18,85 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  
+  /* Day 21: Slide down animation */
+  animation: slideDown 0.4s ease-out;
 }
 
+/* ========================================================= */
+/* 2. THE COLOR CLASSES (Green / Yellow / Red)               */
+/* ========================================================= */
 .banner-safe {
   background-color: #34a853; /* Green */
 }
 
 .banner-suspicious {
   background-color: #fbbc04; /* Yellow */
-  color: #333; /* Dark text for yellow background */
+  color: #333333; /* Dark text for yellow background */
 }
 
 .banner-dangerous {
   background-color: #ea4335; /* Red */
 }
 
+/* ========================================================= */
+/* 3. THE TEXT INSIDE THE BANNER                             */
+/* ========================================================= */
+.banner-text {
+  flex-grow: 1;
+}
+
+/* ========================================================= */
+/* 4. THE CLOSE (X) BUTTON                                   */
+/* ========================================================= */
 .banner-close-btn {
   background: none;
   border: none;
   color: inherit;
-  font-size: 22px;
+  font-size: 24px;
   cursor: pointer;
   padding: 0 10px;
+  margin-left: 10px;
 }
 
-.banner-text {
-  flex-grow: 1;
+/* ========================================================= */
+/* 5. DAY 21 ADDITIONS (Animations & Spinner)                */
+/* ========================================================= */
+
+/* --- Slide Down Animation --- */
+@keyframes slideDown {
+  from {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* --- Loading Button State (Gray Background) --- */
+.analyze-btn.loading {
+  background-color: #9aa0a6 !important; /* Gray, with !important to override Gmail */
+  cursor: wait !important;
+}
+
+/* --- The Spinning Circle --- */
+.analyze-btn.loading::after {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-left: 8px;
+  border: 2px solid white;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+/* --- The Spin Keyframe --- */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }

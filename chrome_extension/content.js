@@ -1,31 +1,23 @@
-// ---------- AI PHISHING DETECTOR - DAY 19 ----------
+// ---------- AI PHISHING DETECTOR - DAY 21 (DEBUG) ----------
+console.log("AI Phishing Detector: Day 21 script loaded.");
 
-console.log("AI Phishing Detector: Day 19 script loaded.");
+let bannerTimer = null;
 
-// ---------- FUNCTION 1: Add the Analyze Button ----------
 function addAnalyzeButton() {
-  
-  // Find the subject line
   let subjectLine = document.querySelector('h2[role="heading"]');
-  
   if (!subjectLine) {
     subjectLine = document.querySelector('h2.hP');
   }
 
-  // If an email is open
   if (subjectLine) {
-    
-    // Check if we already added the button
     let existingButton = document.querySelector('.analyze-btn');
     
     if (!existingButton) {
       
-      // Create the button
       let btn = document.createElement('button');
       btn.textContent = 'Analyze';
       btn.className = 'analyze-btn';
       
-      // Style the button
       btn.style.backgroundColor = '#1a73e8';
       btn.style.color = 'white';
       btn.style.border = 'none';
@@ -36,46 +28,24 @@ function addAnalyzeButton() {
       btn.style.fontWeight = 'bold';
       btn.style.fontSize = '14px';
       
-      // What happens on click
       btn.onclick = async function(e) {
         e.preventDefault();
         
-        btn.textContent = 'Analyzing...';
+        btn.classList.add('loading');
         btn.disabled = true;
 
-        // Extract sender
         let senderElement = document.querySelector('.gD');
-        if (!senderElement) {
-          senderElement = document.querySelector('span[email]');
-        }
-        
-        let sender = "Unknown Sender";
-        if (senderElement) {
-          sender = senderElement.getAttribute('email');
-        }
+        if (!senderElement) { senderElement = document.querySelector('span[email]'); }
+        let sender = senderElement ? senderElement.getAttribute('email') : "Unknown Sender";
 
-        // Extract subject
         let subject = subjectLine.textContent.trim();
 
-        // Extract body
         let bodyElement = document.querySelector('.a3s.aiL');
-        if (!bodyElement) {
-          bodyElement = document.querySelector('.a3s');
-        }
-        
-        let body = "No body found";
-        if (bodyElement) {
-          body = bodyElement.innerText;
-        }
+        if (!bodyElement) { bodyElement = document.querySelector('.a3s'); }
+        let body = bodyElement ? bodyElement.innerText : "No body found";
 
-        // Prepare the data
-        let payload = {
-          sender: sender,
-          subject: subject,
-          body: body
-        };
+        let payload = { sender: sender, subject: subject, body: body };
 
-        // Send to the API
         try {
           let response = await fetch('https://localhost:5000/api/v1/analyze', {
             method: 'POST',
@@ -84,15 +54,15 @@ function addAnalyzeButton() {
           });
 
           let data = await response.json();
-
-          // Show the banner (NEW in Day 19)
+          
+          console.log("API Response received:", data);
           showBanner(data.risk_score, data.explanation);
 
         } catch (error) {
           console.error("Error:", error);
           alert("Failed to connect to the API. Is the server running?");
         } finally {
-          btn.textContent = 'Analyze';
+          btn.classList.remove('loading');
           btn.disabled = false;
         }
       };
@@ -102,20 +72,22 @@ function addAnalyzeButton() {
   }
 }
 
-// ---------- FUNCTION 2: Show the Color-Coded Banner ----------
+// ---------- THE BANNER (with Debug Logs) ----------
 function showBanner(riskScore, explanation) {
+  console.log("showBanner() called with score:", riskScore);
   
-  // 1. Remove any existing banner
+  // Remove old banner
   let oldBanner = document.querySelector('.phishing-banner');
-  if (oldBanner) {
-    oldBanner.remove();
+  if (oldBanner) { 
+    console.log("Removing an old banner.");
+    oldBanner.remove(); 
   }
+  
+  if (bannerTimer) { clearTimeout(bannerTimer); }
 
-  // 2. Create the banner container
   let banner = document.createElement('div');
   banner.className = 'phishing-banner';
 
-  // 3. Choose the color based on the score
   if (riskScore <= 33) {
     banner.classList.add('banner-safe');
   } else if (riskScore <= 66) {
@@ -124,27 +96,30 @@ function showBanner(riskScore, explanation) {
     banner.classList.add('banner-dangerous');
   }
 
-  // 4. Create the text
   let text = document.createElement('span');
   text.className = 'banner-text';
   text.textContent = "Risk Score: " + riskScore + "/100 — " + explanation;
 
-  // 5. Create the close button
   let closeBtn = document.createElement('button');
   closeBtn.className = 'banner-close-btn';
   closeBtn.textContent = '×';
-  
   closeBtn.onclick = function() {
+    console.log("Close button clicked.");
     banner.remove();
+    if (bannerTimer) { clearTimeout(bannerTimer); }
   };
 
-  // 6. Add text and close button to banner
   banner.appendChild(text);
   banner.appendChild(closeBtn);
-
-  // 7. Add banner to the page
   document.body.appendChild(banner);
+  
+  console.log("Banner added to the screen.");
+
+  // Auto-hide after 10 seconds
+  bannerTimer = setTimeout(function() {
+    console.log("10 seconds passed. Removing banner.");
+    banner.remove();
+  }, 10000);
 }
 
-// ---------- START THE LOOP ----------
 setInterval(addAnalyzeButton, 1000);
