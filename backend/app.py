@@ -7,8 +7,8 @@
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 import torch
-import math
 import time
+import os
 from transformers import DistilBertTokenizer, DistilBertForSequenceClassification
 
 
@@ -17,6 +17,13 @@ MODEL_DIR = "../models/phishing_distilbert"
 MAX_LENGTH = 256
 PORT = 5000
 MAX_INPUT_CHARS = 5000
+
+# Temperature made by calibrate.py (1.0 means no change)
+TEMPERATURE = 1.0
+if os.path.exists("temperature.txt"):
+    with open("temperature.txt") as f:
+        TEMPERATURE = float(f.read())
+print(f"Using temperature: {TEMPERATURE}")
 
 
 # ---------- LOAD MODEL AT STARTUP ----------
@@ -60,21 +67,12 @@ def predict_risk(email_text):
     )
 
     # Run model
-    outputs = model(**inputs)
-    raw_scores = outputs.logits
+    with torch.no_grad():
+        outputs = model(**inputs)
 
-    # Extract scores
-    phishing_score = raw_scores[0][1].item()
-    legit_score = raw_scores[0][0].item()
-
-    # Softmax
-    exp_phishing = math.exp(phishing_score)
-    exp_legit = math.exp(legit_score)
-    total = exp_phishing + exp_legit
-    phishing_probability = exp_phishing / total
-
-    # Convert to 0-100
-    risk_score = int(phishing_probability * 100)
+    # Soften over-confident scores, then convert to 0-100
+    probabilities = torch.softmax(outputs.logits / TEMPERATURE, dim=-1)
+    risk_score = int(round(probabilities[0][1].item() * 100))
 
     return risk_score
 

@@ -1,0 +1,10 @@
+DAY 14 - API TEST RESULTS
+=========================
+Total Tests: 10
+Passed: 8
+Failed: 2
+Accuracy: 80.0%
+
+Failures:
+1. Crypto phishing (Score: 0) - Model lacks crypto training data.
+2. Short phishing (Score: 0) - "Click now" lacks context.
